@@ -1,3 +1,8 @@
+# 1.2.1 - (16-12-2026)
+
+## Security
+- Updated Vite to 6.4.6 and Laravel Vite Plugin to 1.3.0 for local development and asset builds. Run `npm ci` with Node.js 18, 20 or 22+ before rebuilding assets.
+
 # 1.2.0 - (16-09-2026)
 
 ## Added
