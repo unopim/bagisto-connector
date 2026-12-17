@@ -51,10 +51,10 @@ class OptionController extends Controller
         $bagistoRepository = $this->searchByCode($bagistoRepository, $query, 'shop_url');
 
         $credentials = array_map(
-            fn (array $credential) => $credential + [
+            static fn (array $credential): array => $credential + [
                 self::CREDENTIAL_LABEL => Str::limit($credential['shop_url'] ?? '', self::CREDENTIAL_LABEL_LENGTH),
             ],
-            $bagistoRepository->get()->toArray()
+            $bagistoRepository->get(['id', 'shop_url'])->toArray()
         );
 
         return $this->respondWithOptions($credentials);

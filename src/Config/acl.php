@@ -1,6 +1,6 @@
 <?php
 
-return [
+$permissions = [
     [
         'key'   => 'bagisto',
         'name'  => 'bagisto::app.components.layouts.sidebar.bagisto',
@@ -36,5 +36,49 @@ return [
         'name'  => 'bagisto::app.components.layouts.sidebar.category-fields-mapping',
         'route' => 'admin.bagisto.credentials.category_mapping',
         'sort'  => 5,
+    ],
+];
+
+$additionalRoutes = [
+    'bagisto.credentials.edit'              => ['admin.bagisto.credentials.update'],
+    'bagisto.credentials.attribute_mapping' => [
+        'admin.bagisto.credentials.attribute_mapping.store',
+        'admin.bagisto.credentials.attribute_mapping.add',
+        'admin.bagisto.credentials.attribute_mapping.remove',
+        'admin.bagisto.attributes.fetch',
+    ],
+    'bagisto.credentials.category_mapping' => ['admin.bagisto.credentials.category_mapping.store'],
+];
+
+$routes = [];
+
+foreach ($permissions as $permission) {
+    foreach ($additionalRoutes[$permission['key']] ?? [] as $route) {
+        $routes[] = ['route' => $route] + $permission;
+    }
+}
+
+return [
+    ...$routes,
+    ...$permissions,
+    ...array_map(static fn (string $route): array => [
+        'key'   => 'data_transfer.export',
+        'name'  => 'admin::app.acl.exports',
+        'route' => $route,
+        'sort'  => 3,
+    ], [
+        'bagisto.credential.fetch-all',
+        'bagisto.channel.fetch-all',
+        'bagisto.currency.fetch-all',
+        'bagisto.locale.fetch-all',
+        'bagisto.category.tree',
+        'bagisto.family.fetch-all',
+        'bagisto.type.fetch-all',
+    ]),
+    [
+        'key'   => 'data_transfer.job_tracker',
+        'name'  => 'admin::app.acl.tracker',
+        'route' => 'admin.bagisto.job_track.skipped_items',
+        'sort'  => 1,
     ],
 ];

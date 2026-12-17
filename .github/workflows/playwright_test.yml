@@ -20,8 +20,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard-index: [1, 2, 3, 4]
-        shard-total: [4]
+        shard-index: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard-total: [8]
 
     services:
       mysql:
@@ -171,8 +171,9 @@ jobs:
           # Fixtures the core suite reads but never creates: the passport preset,
           # the discard QA records and the DPP E2E attribute family.
           php artisan unopim:passport:install-preset
-          php artisan db:seed --class=DiscardQaFixtureSeeder
+          php artisan tinker tests/e2e-pw/scripts/seed-discard-qa-fixture.php
           php artisan tinker tests/e2e-pw/scripts/seed-dpp-e2e.php
+          php artisan tinker tests/e2e-pw/scripts/seed-legacy-export-job.php
           npm install --no-progress
           npm run build
           PHP_CLI_SERVER_WORKERS=8 php artisan serve --host=0.0.0.0 --port=8000 > /tmp/server.log 2>&1 &
