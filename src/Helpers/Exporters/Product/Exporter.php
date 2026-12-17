@@ -969,10 +969,10 @@ class Exporter extends AbstractExporter
                         $paths = is_array($attributeValue) ? $attributeValue : preg_split('/[\s,]+/', (string) $attributeValue);
                         $paths = array_values(array_filter(
                             array_map(
-                                fn ($path) => $this->resolveMediaForExport((string) $path, $identifier),
+                                fn (mixed $path): ?string => $this->resolveMediaForExport((string) $path, $identifier),
                                 (array) $paths
                             ),
-                            'strlen'
+                            static fn (?string $path): bool => $path !== null && $path !== ''
                         ));
 
                         if ($paths === []) {

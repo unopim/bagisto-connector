@@ -137,7 +137,7 @@ class ExcludedMediaTest extends TestCase
         $this->assertSame([], $this->recorded());
     }
 
-    public function test_it_reports_a_gallery_file_missing_from_storage()
+    public function test_it_reports_a_gallery_file_missing_from_storage(): void
     {
         Storage::fake('local');
         config(['filesystems.default' => 'local']);
@@ -153,8 +153,15 @@ class ExcludedMediaTest extends TestCase
         $method->invokeArgs($this->exporter, [&$fields, true, 'default', 'shoe-1']);
 
         $this->assertArrayNotHasKey('gallery', $fields);
+        $this->assertArrayNotHasKey('images', $fields);
         $this->assertSame(SkipReason::MEDIA_NOT_FOUND->value, $this->recorded()[0]['reason']);
         $this->assertSame(['gone.jpg'], $this->recorded()[0]['details']);
+
+        $this->assertTrue(Storage::put('product/1/front.jpg', 'image'));
+        $fields = ['gallery' => ['product/1/gone.jpg', 'product/1/front.jpg']];
+        $method->invokeArgs($this->exporter, [&$fields, true, 'default', 'shoe-1']);
+
+        $this->assertSame(Storage::url('product/1/front.jpg'), $fields['images']);
     }
 
     public function test_excluded_media_never_makes_a_product_look_skipped()
