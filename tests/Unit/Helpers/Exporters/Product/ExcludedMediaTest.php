@@ -153,6 +153,7 @@ class ExcludedMediaTest extends TestCase
         $method->invokeArgs($this->exporter, [&$fields, true, 'default', 'shoe-1']);
 
         $this->assertArrayNotHasKey('gallery', $fields);
+        $this->assertArrayNotHasKey('images', $fields);
         $this->assertSame(SkipReason::MEDIA_NOT_FOUND->value, $this->recorded()[0]['reason']);
         $this->assertSame(['gone.jpg'], $this->recorded()[0]['details']);
 
@@ -160,7 +161,7 @@ class ExcludedMediaTest extends TestCase
         $fields = ['gallery' => ['product/1/gone.jpg', 'product/1/front.jpg']];
         $method->invokeArgs($this->exporter, [&$fields, true, 'default', 'shoe-1']);
 
-        $this->assertSame(Storage::url('product/1/front.jpg'), $fields['gallery']);
+        $this->assertSame(Storage::url('product/1/front.jpg'), $fields['images']);
     }
 
     public function test_excluded_media_never_makes_a_product_look_skipped()
